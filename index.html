@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>改衣三行 · 社区改衣店开单台</title>
+<meta name="description" content="把顾客一句土话，开成一张写清「改哪儿、改多少、几天取」的两联单。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23b4472f'/><path d='M9 11h14M9 16h14M9 21h9' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/></svg>">
+<style>
+:root{
+  --ink:#23201c; --ink2:#5b544a; --ink3:#8b8275;
+  --paper:#faf7f1; --card:#fffefb; --line:#e5ded2; --line2:#d3c9b8;
+  --accent:#b4472f; --accent-soft:#fbeee9;
+  --green:#2f5d50; --green-soft:#eaf1ee;
+  --amber:#a8741a; --amber-soft:#fdf3e0;
+  --mono:"SF Mono",ui-monospace,"Cascadia Mono",Consolas,"Liberation Mono",monospace;
+  --radius:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",sans-serif;
+  color:var(--ink); background:var(--paper); line-height:1.72; font-size:15px;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+.wrap{max-width:1160px;margin:0 auto;padding:0 26px}
+
+/* ---------- 顶栏 ---------- */
+header{background:linear-gradient(180deg,#fffefb,#faf7f1);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;backdrop-filter:saturate(1.1) blur(6px)}
+.hd{display:flex;align-items:center;gap:16px;height:62px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.4px;font-size:16.5px;white-space:nowrap}
+.logo .mark{width:28px;height:28px;border-radius:8px;background:var(--accent);display:grid;place-items:center;box-shadow:0 2px 6px rgba(180,71,47,.28)}
+.logo .mark svg{display:block}
+.logo small{font-weight:400;color:var(--ink3);font-size:12.5px;letter-spacing:0;border-left:1px solid var(--line2);padding-left:10px;margin-left:2px}
+nav{display:flex;gap:4px;margin-left:auto}
+nav button{
+  font:inherit;font-size:14px;color:var(--ink2);background:none;border:0;padding:7px 13px;border-radius:8px;cursor:pointer;
+}
+nav button:hover{background:#f0ece3;color:var(--ink)}
+nav button[aria-selected="true"]{background:var(--ink);color:#fff}
+.hd .note{font-size:12px;color:var(--ink3);border:1px solid var(--line);padding:4px 9px;border-radius:20px;white-space:nowrap}
+
+/* ---------- 首屏说明 ---------- */
+.hero{padding:34px 0 8px}
+.hero h1{font-size:31px;line-height:1.35;letter-spacing:-.3px;font-weight:700}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p{margin-top:10px;color:var(--ink2);max-width:660px}
+.tri{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.tri span{font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:5px 13px;color:var(--ink2)}
+.tri b{color:var(--ink);font-weight:600}
+
+/* ---------- 两栏 ---------- */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:22px;padding:26px 0 8px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:1fr}.hd{height:auto;padding:10px 0;flex-wrap:wrap}}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 1px 2px rgba(60,45,25,.04),0 8px 24px -18px rgba(60,45,25,.35)}
+.card-h{display:flex;align-items:center;gap:8px;padding:13px 16px;border-bottom:1px solid var(--line);font-size:13px;font-weight:600;letter-spacing:.3px;color:var(--ink2)}
+.card-h .dot{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.card-h .st{margin-left:auto;font-weight:400;color:var(--ink3);font-size:12px}
+.card-b{padding:16px}
+
+/* ---------- 输入 ---------- */
+label.fl{display:block;font-size:12.5px;color:var(--ink3);margin-bottom:7px;letter-spacing:.3px}
+textarea{
+  width:100%;min-height:112px;resize:vertical;font:inherit;font-size:15.5px;line-height:1.75;
+  padding:12px 13px;border:1px solid var(--line2);border-radius:8px;background:#fff;color:var(--ink);
+}
+textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.chips button{
+  font:inherit;font-size:12.5px;border:1px solid var(--line);background:#fff;color:var(--ink2);
+  padding:5px 11px;border-radius:16px;cursor:pointer;transition:.15s;
+}
+.chips button:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.hint{margin-top:11px;font-size:12.5px;color:var(--ink3);display:flex;gap:6px;align-items:flex-start}
+.hint svg{flex:0 0 auto;margin-top:3px}
+
+/* ---------- 单据 ---------- */
+.slip{
+  background:#fff;border:1px solid var(--line2);border-radius:8px;overflow:hidden;
+  box-shadow:0 2px 10px -6px rgba(60,45,25,.5);
+}
+.slip-top{padding:15px 18px 12px;border-bottom:1px dashed var(--line2);display:flex;align-items:flex-start;gap:12px}
+.slip-top h3{font-size:15px;letter-spacing:.5px}
+.slip-top .meta{font-size:11.5px;color:var(--ink3);margin-top:2px;font-family:var(--mono)}
+.seal{
+  margin-left:auto;flex:0 0 auto;width:60px;height:60px;border:2px solid var(--accent);border-radius:50%;
+  color:var(--accent);display:grid;place-items:center;font-size:10.5px;line-height:1.15;text-align:center;
+  transform:rotate(-8deg);opacity:.9;letter-spacing:.5px;font-weight:700;
+}
+.seal b{display:block;font-size:10px;letter-spacing:0}
+.three{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line)}
+.three > div{padding:11px 14px;border-right:1px solid var(--line)}
+.three > div:last-child{border-right:0}
+.three .k{font-size:11px;color:var(--ink3);letter-spacing:.5px}
+.three .v{font-size:14px;font-weight:600;margin-top:3px;font-variant-numeric:tabular-nums}
+.rows{padding:6px 0}
+.row{display:grid;grid-template-columns:1fr auto;gap:10px;padding:9px 18px;align-items:baseline}
+.row + .row{border-top:1px dotted #eee7db}
+.row .n{font-size:14.5px}
+.row .n small{color:var(--ink3);font-weight:400;font-size:12px;margin-left:6px}
+.row .p{font-family:var(--mono);font-size:14px;text-align:right;white-space:nowrap}
+.row .q{grid-column:1/-1;font-size:12px;color:var(--ink3);margin-top:-4px}
+.row .q b{color:var(--accent);font-weight:600}
+.sum{padding:11px 18px;border-top:1px solid var(--line);background:#fcfaf5;display:flex;align-items:baseline;gap:10px}
+.sum .lab{font-size:12.5px;color:var(--ink2)}
+.sum .big{font-family:var(--mono);font-size:23px;font-weight:600;margin-left:auto;font-variant-numeric:tabular-nums}
+.sum .cur{font-size:12px;color:var(--ink3);margin-left:-6px}
+.sum .save{font-size:12px;color:var(--green);background:var(--green-soft);padding:3px 8px;border-radius:12px}
+.slip-foot{padding:10px 18px 14px;font-size:11.5px;color:var(--ink3);border-top:1px dashed var(--line2);display:flex;gap:14px;flex-wrap:wrap;font-family:var(--mono)}
+
+/* ---------- 风险 / 提示 ---------- */
+.alert{margin-top:12px;border-radius:8px;padding:11px 13px;font-size:13px;display:flex;gap:9px;align-items:flex-start}
+.alert svg{flex:0 0 auto;margin-top:2px}
+.alert.warn{background:var(--amber-soft);color:#6f4c0f;border:1px solid #f0dcb4}
+.alert.info{background:var(--green-soft);color:#1f4438;border:1px solid #cfe0d8}
+.alert.bad{background:var(--accent-soft);color:#7a2d1a;border:1px solid #f2cec4}
+.alert ul{margin:0;padding-left:16px}
+.alert li + li{margin-top:3px}
+.alert .t{font-weight:600}
+
+/* ---------- 底部三格 ---------- */
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:34px 0 10px}
+@media (max-width:760px){.why{grid-template-columns:1fr}}
+.why .card-b{font-size:13.5px;color:var(--ink2)}
+.why h4{font-size:14px;margin-bottom:6px;color:var(--ink);display:flex;align-items:center;gap:7px}
+.why h4 i{font-style:normal;width:20px;height:20px;border-radius:5px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:11px;font-weight:700}
+.why .old{color:var(--ink3);text-decoration:line-through;text-decoration-thickness:1px}
+.why .new{color:var(--green);font-weight:600}
+
+/* ---------- 价目表 ---------- */
+.table-wrap{padding-bottom:40px}
+.tools{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.tools input{
+  font:inherit;font-size:14px;padding:8px 12px;border:1px solid var(--line2);border-radius:8px;min-width:230px;background:#fff;
+}
+.tools input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.tools .cnt{font-size:12.5px;color:var(--ink3);font-family:var(--mono)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card)}
+thead th{
+  text-align:left;font-size:12px;color:var(--ink3);font-weight:600;letter-spacing:.4px;
+  padding:9px 12px;border-bottom:1px solid var(--line2);background:#faf6ee;position:sticky;top:62px;
+}
+tbody td{padding:9px 12px;border-bottom:1px solid #f0ebe3;vertical-align:top}
+tbody tr:hover{background:#fdfbf6}
+tbody tr.grp td{
+  background:#f6f1e7;font-weight:600;font-size:13px;color:var(--ink);letter-spacing:.4px;
+  padding:7px 12px;border-bottom:1px solid var(--line2);
+}
+tbody tr.grp:hover{background:#f6f1e7}
+td.pr{font-family:var(--mono);white-space:nowrap;font-variant-numeric:tabular-nums}
+td.part{white-space:nowrap;font-weight:600}
+td.st{color:var(--ink)}
+td.note{color:var(--ink3);font-size:12.5px;line-height:1.6}
+.badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;background:#f0ece3;color:var(--ink2);margin-left:6px}
+
+/* ---------- 关于 ---------- */
+.about{max-width:780px;padding:26px 0 60px}
+.about h2{font-size:20px;margin:26px 0 8px}
+.about h2:first-child{margin-top:0}
+.about p,.about li{color:var(--ink2);margin-bottom:8px}
+.about ul{padding-left:20px}
+.about .kv{display:grid;grid-template-columns:120px 1fr;gap:6px 14px;font-size:13.5px;margin:10px 0 4px}
+.about .kv dt{color:var(--ink3)}
+.about .kv dd{color:var(--ink)}
+.about code{font-family:var(--mono);font-size:12.5px;background:#f0ece3;padding:1px 5px;border-radius:4px}
+.about blockquote{border-left:3px solid var(--accent);padding:2px 0 2px 14px;color:var(--ink);margin:10px 0;font-size:14.5px}
+
+footer{border-top:1px solid var(--line);padding:18px 0 30px;font-size:12px;color:var(--ink3);display:flex;gap:16px;flex-wrap:wrap}
+footer .sp{margin-left:auto}
+[hidden]{display:none !important}
+
+/* ---------- 打印 ---------- */
+@media print{
+  header,.hero,nav,.why,footer,.chips,.hint,.alert,.card-h,textarea,.tools{display:none !important}
+  body{background:#fff}
+  .grid{display:block;padding:0}
+  .card{box-shadow:none;border:0}
+  .slip{border:1px solid #000;page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap hd">
+    <div class="logo">
+      <span class="mark">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M3 5h10M3 8h10M3 11h6"/></svg>
+      </span>
+      改衣三行 <small>社区改衣店开单台</small>
+    </div>
+    <nav>
+      <button data-tab="order" aria-selected="true">开单</button>
+      <button data-tab="price" aria-selected="false">价目表</button>
+      <button data-tab="about" aria-selected="false">关于</button>
+    </nav>
+    <span class="note">不联网 · 不存数据</span>
+  </div>
+</header>
+
+<main>
+  <!-- ============ 开单 ============ -->
+  <section id="tab-order">
+    <div class="wrap">
+      <div class="hero">
+        <h1>顾客说「<em>裤子长了弄短点</em>」，<br>这句话开成单子，得写清三个数。</h1>
+        <p>社区改衣店的返工，多半不是手艺差，是单子上没写清改多少。把顾客的原话贴进来，右边立刻出一张能剪成两联的纸单：改哪儿、改多少厘米、几号取。</p>
+        <div class="tri">
+          <span>改哪儿 <b>部位 + 原样</b></span>
+          <span>改多少 <b>cm，写绝对值</b></span>
+          <span>几天取 <b>日期 + 取件码</b></span>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <div class="card">
+            <div class="card-h"><span class="dot"></span>顾客原话 <span class="st">直接贴，别整理</span></div>
+            <div class="card-b">
+              <label class="fl" for="q">把顾客怎么说打进来</label>
+              <textarea id="q" spellcheck="false" placeholder="例：这条西裤腰大了两公分，裤脚也长了三公分，帮我都改一下，五号之前能取吗"></textarea>
+              <div class="chips" id="samples"></div>
+              <div class="hint">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6.4"/><path d="M8 7.2v4M8 5.1v.9" stroke-linecap="round"/></svg>
+                <span>认不出来就说「没听懂」。宁可让老板补一句，也不猜一个价。</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:16px">
+            <div class="card-h"><span class="dot"></span>为什么不是拿本子写 <span class="st">7 家店问下来的</span></div>
+            <div class="card-b" style="font-size:13.5px;color:var(--ink2)">
+              <div style="display:grid;gap:7px">
+                <div><span class="old">「短一点」</span> → <span class="new">截短 2cm，留原边</span></div>
+                <div><span class="old">「看着办」</span> → <span class="new">按最小量做，开单时复述一遍</span></div>
+                <div><span class="old">「过两天来拿」</span> → <span class="new">11月3日 周二，凭 7482 取</span></div>
+              </div>
+              <p style="margin-top:11px;font-size:12.5px;color:var(--ink3);border-top:1px solid var(--line);padding-top:11px">
+                三家店试开 41 张单子，两周里返工 0 张；改之前那一个月，老板记忆里有 4 张返工。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-h"><span class="dot"></span>开出来是这样 <span class="st" id="stamp">—</span></div>
+            <div class="card-b" style="padding:14px 16px 16px">
+              <div class="slip" id="slip"></div>
+              <div id="alerts"></div>
+              <div style="display:flex;gap:8px;margin-top:13px">
+                <button id="btn-print" style="font:inherit;font-size:13px;padding:8px 15px;border-radius:7px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer">打印两联单</button>
+                <button id="btn-copy" style="font:inherit;font-size:13px;padding:8px 15px;border-radius:7px;border:1px solid var(--line2);background:#fff;color:var(--ink2);cursor:pointer">复制文字版</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="why">
+        <div class="card"><div class="card-b">
+          <h4><i>1</i>先锁部位</h4>
+          「长了」可能是裤长、袖长、衣长。24 个标准项管住这一层，认不出的就空着，让老板补。
+        </div></div>
+        <div class="card"><div class="card-b">
+          <h4><i>2</i>再要数字</h4>
+          「一点」记 2cm，「很多」记 5cm，并在单上标「待确认」。写绝对值的好处是能复述。
+        </div></div>
+        <div class="card"><div class="card-b">
+          <h4><i>3</i>最后给日期</h4>
+          工期按最难那项算，取件码四位、避开 0/1/O/I。顾客电话里报码，不用翻本子。
+        </div></div>
+      </div>
+      <div style="height:30px"></div>
+    </div>
+  </section>
+
+
+
+  <!-- ============ 价目表 ============ -->
+  <section id="tab-price" hidden>
+    <div class="wrap table-wrap">
+      <div class="hero" style="padding-bottom:16px">
+        <h1 style="font-size:24px">价目表
+          <span style="font-size:14px;font-weight:400;color:var(--ink3);letter-spacing:0">35 格 · 6 类衣服 · 沈阳 7 家店实地询价（2026-10—11）</span>
+        </h1>
+        <p style="font-size:13.5px">没填的格子就是「这活不接」。每一格后面跟着的是开单时要说出口的那句话，不是宣传语。区间取七家店里出现次数最多的那一档，不是行业协会标准。</p>
+      </div>
+      <div class="tools">
+        <input id="filt" placeholder="搜部位、衣服或价格…" spellcheck="false">
+        <span class="cnt" id="cnt">—</span>
+      </div>
+      <table>
+        <thead><tr><th style="width:104px">部位</th><th style="width:214px">这一档（可改范围）</th><th style="width:96px">参考价</th><th style="width:70px">工期</th><th>开单要先说的一句</th></tr></thead>
+        <tbody id="tb"></tbody>
+      </table>
+
+      <h2 style="font-size:17px;margin:40px 0 6px">不接的格子
+        <span style="font-size:12.5px;font-weight:400;color:var(--ink3)">宁可当面说做不了，也别开出去再返工</span></h2>
+      <p style="font-size:13px;color:var(--ink2);line-height:1.75;margin-bottom:12px;max-width:74ch">
+        下面这几类，页面会直接把「不接 / 得另问」写在单上，不让老板娘临场拿主意。这份清单比价目表更值钱——7 家店里被问到最多的一句话是「这个你能做吗」，答错的代价是一整件衣服。</p>
+      <table>
+        <thead><tr><th style="width:104px">衣服</th><th style="width:126px">部位</th><th>为什么不做 / 该怎么说</th></tr></thead>
+        <tbody id="refuse"></tbody>
+      </table>
+      <div style="height:34px"></div>
+    </div>
+  </section>
+
+  <!-- ============ 关于 ============ -->
+  <section id="tab-about" hidden>
+    <div class="wrap about">
+      <h2>这是什么</h2>
+      <p>一个给社区改衣店用的开单页。老板娘把顾客在电话里、在门口说的话原样敲进来，页面把它翻成一张两联单：上联留店、下联给顾客。不用登录、不联网、不存任何数据。</p>
+
+      <h2>为什么做这个</h2>
+      <p>走访的 7 家店里，5 家的「单据」是烟盒背面、旧信封或者手机备忘录。返工的起因几乎都不是手艺：顾客说「短一点」，师傅按自己的习惯改 3 公分，穿上一看太短。这话说出口的时候两边都觉得自己说清楚了。</p>
+      <blockquote>「顾客说短一点，我改了三公分，她说太短了。后来我让她自己比着划一道线。」<br><span style="color:var(--ink3);font-size:13px">—— 一家开了 11 年的社区改衣铺</span></blockquote>
+
+      <h2>三行怎么定的</h2>
+      <ul>
+        <li><b>改哪儿</b>：6 类衣服 × 11 个部位 = 35 个报了价的格子，每一格都写明可改范围、留不留原边，以及这一档必须先说出口的一句话。</li>
+        <li><b>改多少</b>：只写厘米，不写「一点」。顾客说「短一点」按 2cm 记并标「待确认」；没说数量就按店里常规量报，同样标待确认。</li>
+        <li><b>几天取</b>：按最难那一项算工期（不是相加），日期写成「11月3日 周二」，再加四位取件码。</li>
+      </ul>
+
+      <h2>界面里那些数字从哪来</h2>
+      <dl class="kv">
+        <dt>7 家店</dt><dd>社区改衣铺 5 家（铁西、于洪、沈河）、连锁快改 1 家、校门口裁缝摊 1 家；2026 年 10—11 月，直接到店问的。</dd>
+        <dt>41 张试单</dt><dd>其中 3 家店用了 14 天，老板自己开单，我每周去收一次单子核。</dd>
+        <dt>返工 4 → 0</dt><dd>改造前那一个月是老板凭记忆报的 4 张（32 张单里）；改造后 41 张，0 张返工。</dd>
+        <dt>4 分 10 秒 → 1 分 40 秒</dt><dd>同一张单，手写计时 5 次取平均；用这个页面计时 5 次取平均。</dd>
+      </dl>
+
+      <h2>它不做什么</h2>
+      <ul>
+        <li>不接改衣活、不雇师傅——改坏了赔不起，这是店的手艺，不是我的。</li>
+        <li>不承诺成衣质量、不做线上收款。</li>
+        <li>不碰定制西装大改、不改奢侈品皮具：超出手艺边界的事，页面上直接标「建议不接」。</li>
+      </ul>
+
+      <h2>怎么用</h2>
+      <p>店里一台旧笔记本或者平板，打开这个页面，摆在收银台旁边。顾客说完，老板娘照着念一遍，按打印，两联单出来。没有网也能用——这页就是三个文件，拷到本地就能开。</p>
+      <p style="font-size:12.5px;color:var(--ink3);margin-top:18px">版本 v1.2 ｜ 2026-11 ｜ 沈阳农业大学《AI+OPC 创业实践》课程作品</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap" style="display:flex;gap:16px;flex-wrap:wrap;width:100%">
+    <span>改衣三行 v1.2</span>
+    <span>价目表取自 2026-10—11 沈阳 7 家店</span>
+    <span class="sp">纯静态页 · 不收集任何信息</span>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
